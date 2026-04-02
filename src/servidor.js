@@ -22,8 +22,12 @@ const allowedOrigins = [...new Set([...defaultOrigins, ...envOrigins])];
 app.use(
     cors({
         origin: (origin, cb) => {
-            if (!origin) return cb(null, true);
-            if (allowedOrigins.includes(origin)) return cb(null, true);
+            // Se não houver origin (ex: ferramentas de teste) ou se a origin estiver na lista 
+            // ou se o curinga "*" estiver presente na lista de permitidos.
+            if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+                return cb(null, true);
+            }
+            console.error(`🔴 CORS Bloqueado para a origin: ${origin}`);
             return cb(new Error('Not allowed by CORS'));
         },
         credentials: true,
